@@ -2,6 +2,8 @@
 
 Struktura bazy opisana jest w plikach SQL:
     sql/schemat.sql         – tabele wymiarów, faktów i wyników analiz, klucze, widoki analityczne,
+    sql/schemat_analizy.sql – tabele wyników przygotowania danych, korelacji i PCA, klasyfikacji
+                              oraz grupowania hierarchicznego,
     sql/widoki_powerbi.sql  – widoki raportowe (prefiks pbi_) odczytywane przez Power BI.
 
 Etapy przetwarzania zapisują wyniki funkcją zapisz(), a model, klasteryzacja
@@ -15,7 +17,16 @@ import pandas as pd
 
 from src.konfiguracja import BAZA_DANYCH, KATALOG_SQL
 
-SKRYPTY = ["schemat.sql", "widoki_powerbi.sql"]
+SKRYPTY = ["schemat.sql", "schemat_analizy.sql", "widoki_powerbi.sql"]
+
+
+def wykonaj_skrypt(skrypt):
+    """Wykonuje jeden skrypt SQL z katalogu sql/ (np. odtworzenie wybranej grupy tabel)."""
+    polaczenie = polacz()
+    try:
+        polaczenie.executescript((KATALOG_SQL / skrypt).read_text(encoding="utf-8"))
+    finally:
+        polaczenie.close()
 
 
 def polacz():
@@ -26,12 +37,8 @@ def polacz():
 
 def utworz_baze():
     """Tworzy wszystkie tabele i widoki od nowa (istniejące dane są usuwane)."""
-    polaczenie = polacz()
-    try:
-        for skrypt in SKRYPTY:
-            polaczenie.executescript((KATALOG_SQL / skrypt).read_text(encoding="utf-8"))
-    finally:
-        polaczenie.close()
+    for skrypt in SKRYPTY:
+        wykonaj_skrypt(skrypt)
     print(f"Utworzono bazę danych: {BAZA_DANYCH}")
 
 

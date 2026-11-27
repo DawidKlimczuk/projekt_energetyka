@@ -3,7 +3,7 @@
 **Aplikacja online: https://kse-pogoda-oze.streamlit.app/**
 
 W aplikacji dostępne są wszystkie elementy projektu: analizy, model prognostyczny, raport Power BI,
-raport końcowy oraz notebooki 01–05 z kodem i wynikami (strona „Raport końcowy i notebooki”).
+raport końcowy oraz notebooki 01–08 z kodem i wynikami (strona „Raport końcowy i notebooki”).
 
 Projekt z przedmiotu *Metody analizy, przetwarzania i wizualizacji danych* (WSB).
 Zespół: Dawid Klimczuk (195810), Maria Gosa (159835), Wiktoria Dębińska (159859).
@@ -22,12 +22,25 @@ korzystają zarówno aplikacja analityczna, jak i raport Power BI.
 | Prognoza PSE | 2,49% | 449 MW |
 | **Model HistGradientBoosting** | **2,88%** | 524 MW |
 | Random Forest | 3,13% | 570 MW |
+| Drzewo decyzyjne | 4,03% | 733 MW |
 | Regresja liniowa (Ridge) | 4,04% | 701 MW |
 | Prognoza naiwna (tydzień wcześniej) | 5,72% | 1 048 MW |
 
 Wszystkie hipotezy badawcze H1–H5 z koncepcji projektu zostały potwierdzone – szczegóły na stronie
 startowej aplikacji oraz w raporcie końcowym (`docs/raport_koncowy.pdf`). Kolejne etapy analizy
-z kodem i wynikami opisano w notebookach `notebooks/01–05`.
+z kodem i wynikami opisano w notebookach `notebooks/01–08`.
+
+## Zakres metod analizy danych
+
+| Etap | Metody | Moduł / notebook |
+|---|---|---|
+| Pozyskanie i integracja danych | API (JSON), pliki CSV, łączenie po wspólnym atrybucie czasu, baza SQL | `src/pobieranie.py`, `src/przetwarzanie.py`, notebooki 01–02 |
+| Struktura i przygotowanie danych | klasyfikacja atrybutów (numeryczne, kategoryczne, binarne), statystyki opisowe, kontrola poprawności, imputacja (średnia, mediana, regresja, interpolacja), normalizacja Min-Max, dyskretyzacja, zapis CSV (`data/csv/zbior_przygotowany.csv`) | `src/przygotowanie.py`, notebook 06 |
+| Korelacje i redukcja wymiarowości | Pearson, Spearman, Kendall (pandas), PCA (scikit-learn) | `src/korelacje_pca.py`, notebooki 03 i 07 |
+| Uczenie maszynowe – regresja | regresja liniowa, drzewo decyzyjne, Random Forest, HistGradientBoosting | `src/model.py`, notebook 04 |
+| Uczenie maszynowe – klasyfikacja | drzewo decyzyjne (klasa ceny godzinowej; klastry K-means jako etykiety) | `src/klasyfikacja.py`, notebook 08 |
+| Grupowanie | K-means, grupowanie hierarchiczne (Ward), współczynnik sylwetki | `src/klasteryzacja.py`, notebooki 05 i 08 |
+| Wizualizacja | Python (matplotlib, Plotly, Streamlit), Microsoft Power BI | `app/`, `powerbi/` |
 
 ## Uruchomienie aplikacji
 
@@ -51,6 +64,9 @@ Plik `data/kse.db` (SQLite) – struktura zdefiniowana w skryptach SQL:
   * fakty: `fakt_kse_godzinowy`, `fakt_miks`, `fakt_pogoda_stacje`,
   * wyniki analiz: `prognozy_test`, `metryki_modeli`, `walidacja_krzyzowa`, `waznosc_cech`,
     `symulacja_temperatury`, `klastry_*`, `jakosc_danych`,
+  * wyniki przygotowania danych, korelacji i PCA, klasyfikacji i grupowania hierarchicznego
+    (`atrybuty`, `imputacja_porownanie`, `korelacje`, `pca_*`, `klasyfikacja_*`, `grupowanie_*` –
+    skrypt `sql/schemat_analizy.sql`),
   * widoki analityczne `v_*` wykorzystywane przez aplikację (np. `v_kse_godzinowy`, `v_najlepszy_model`);
 * `sql/widoki_powerbi.sql` – widoki raportowe `pbi_*` odczytywane przez Power BI.
 
@@ -95,15 +111,19 @@ projekt_energetyka/
 │   ├── pobieranie.py        – etap 2: pobieranie danych ze wszystkich źródeł
 │   ├── przetwarzanie.py     – etap 3: czyszczenie, UTC, agregacja, łączenie, kalendarz, zapis do bazy
 │   ├── baza_danych.py       – tworzenie bazy, zapis i odczyt danych (SQL)
+│   ├── przygotowanie.py     – atrybuty, kontrola poprawności, imputacja, Min-Max, dyskretyzacja, CSV
 │   ├── analiza.py           – pytania P1–P3, weryfikacja hipotez H1–H5
-│   ├── model.py             – pytanie P4: model prognostyczny, symulacja what-if
-│   ├── klasteryzacja.py     – pytanie P5: profile dobowe (K-means)
+│   ├── korelacje_pca.py     – korelacje Pearsona, Spearmana, Kendalla; PCA
+│   ├── model.py             – pytanie P4: model prognostyczny (regresja), symulacja what-if
+│   ├── klasteryzacja.py     – pytanie P5: profile dobowe (K-means, grupowanie hierarchiczne)
+│   ├── klasyfikacja.py      – drzewo decyzyjne: klasa ceny, łączenie K-means z klasyfikacją
 │   ├── prognoza_na_zywo.py  – prognoza na kolejną dobę z bieżących danych
 │   └── projekt_powerbi.py   – generator projektu Power BI (.pbip)
 ├── app/                     – aplikacja analityczna (Streamlit); app/notebooki – notebooki w HTML
 ├── powerbi/                 – projekt raportu Power BI (KSE.pbip)
-├── notebooks/               – notebooki 01–05 z opisem kolejnych etapów
+├── notebooks/               – notebooki 01–08 z opisem kolejnych etapów
 ├── docs/                    – raport końcowy (PDF, DOCX)
+├── data/csv/                – oczyszczony i przygotowany zbiór danych (CSV)
 ├── models/                  – zapisany model produkcyjny
 ├── run_pipeline.py          – uruchomienie wszystkich etapów
 └── requirements.txt         – pełne środowisko projektu (app/requirements.txt – tylko aplikacja)

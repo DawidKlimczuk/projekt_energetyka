@@ -56,9 +56,12 @@ with prawa:
     st.subheader("Przepływ danych")
     etapy = [
         ("1. Pobranie", "API PSE, archiwum CSV PSE, energy-charts / ENTSO-E, NBP, Open-Meteo"),
-        ("2. Integracja", "UTC, agregacja 15 min → 1 h, średnie ważone pogody, kalendarz świąt"),
-        ("3. Analiza", "statystyki, korelacje, krzywe mocy, klasteryzacja metodą k-średnich (K-means)"),
-        ("4. Modelowanie", "Ridge, Random Forest, HistGradientBoosting, walidacja chronologiczna"),
+        ("2. Integracja i przygotowanie", "UTC, agregacja 15 min → 1 h, kontrola poprawności, imputacja, "
+                                          "normalizacja Min-Max, dyskretyzacja, zapis CSV i bazy SQL"),
+        ("3. Analiza", "statystyki, korelacje Pearsona, Spearmana i Kendalla, PCA, grupowanie K-means "
+                       "i hierarchiczne"),
+        ("4. Uczenie maszynowe", "regresja (Ridge, drzewo decyzyjne, Random Forest, HistGradientBoosting), "
+                                 "klasyfikacja drzewem decyzyjnym, walidacja chronologiczna"),
         ("5. Prezentacja", "aplikacja Streamlit oraz raport Power BI (schemat gwiazdy)"),
     ]
     for tytul, opis in etapy:

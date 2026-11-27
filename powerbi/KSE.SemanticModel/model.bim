@@ -1121,6 +1121,270 @@
         ]
       },
       {
+        "name": "Klasyfikacja_Metryki",
+        "columns": [
+          {
+            "name": "Zadanie",
+            "dataType": "string",
+            "sourceColumn": "Zadanie",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Model",
+            "dataType": "string",
+            "sourceColumn": "Model",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Dokladnosc_proc",
+            "dataType": "double",
+            "sourceColumn": "Dokladnosc_proc",
+            "summarizeBy": "sum",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "DokladnoscZrownowazona_proc",
+            "dataType": "double",
+            "sourceColumn": "DokladnoscZrownowazona_proc",
+            "summarizeBy": "sum",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "F1_Makro",
+            "dataType": "double",
+            "sourceColumn": "F1_Makro",
+            "summarizeBy": "sum",
+            "formatString": "0.000"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Klasyfikacja_Metryki",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Zrodlo = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=\" & PlikBazy, \"SELECT * FROM pbi_klasyfikacja_metryki\"),",
+                "    Typy = Table.TransformColumnTypes(Zrodlo, {{\"Zadanie\", type text}, {\"Model\", type text}, {\"Dokladnosc_proc\", type number}, {\"DokladnoscZrownowazona_proc\", type number}, {\"F1_Makro\", type number}}, \"en-US\")",
+                "in",
+                "    Typy"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Klasyfikacja_Waznosc",
+        "columns": [
+          {
+            "name": "Cecha",
+            "dataType": "string",
+            "sourceColumn": "Cecha",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Waznosc",
+            "dataType": "double",
+            "sourceColumn": "Waznosc",
+            "summarizeBy": "sum",
+            "formatString": "#,0.0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Klasyfikacja_Waznosc",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Zrodlo = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=\" & PlikBazy, \"SELECT * FROM pbi_klasyfikacja_waznosc\"),",
+                "    Typy = Table.TransformColumnTypes(Zrodlo, {{\"Cecha\", type text}, {\"Waznosc\", type number}}, \"en-US\")",
+                "in",
+                "    Typy"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Ważność cechy w klasyfikacji (%)",
+            "expression": "SUM(Klasyfikacja_Waznosc[Waznosc])",
+            "formatString": "0.0%"
+          }
+        ]
+      },
+      {
+        "name": "Grupowanie_Sylwetka",
+        "columns": [
+          {
+            "name": "Profile",
+            "dataType": "string",
+            "sourceColumn": "Profile",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Metoda",
+            "dataType": "string",
+            "sourceColumn": "Metoda",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Seria",
+            "dataType": "string",
+            "sourceColumn": "Seria",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "K",
+            "dataType": "int64",
+            "sourceColumn": "K",
+            "summarizeBy": "none",
+            "formatString": "0"
+          },
+          {
+            "name": "Sylwetka",
+            "dataType": "double",
+            "sourceColumn": "Sylwetka",
+            "summarizeBy": "sum",
+            "formatString": "#,0.0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Grupowanie_Sylwetka",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Zrodlo = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=\" & PlikBazy, \"SELECT * FROM pbi_grupowanie_sylwetka\"),",
+                "    Typy = Table.TransformColumnTypes(Zrodlo, {{\"Profile\", type text}, {\"Metoda\", type text}, {\"Seria\", type text}, {\"K\", Int64.Type}, {\"Sylwetka\", type number}}, \"en-US\")",
+                "in",
+                "    Typy"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Współczynnik sylwetki",
+            "expression": "AVERAGE(Grupowanie_Sylwetka[Sylwetka])",
+            "formatString": "0.000"
+          }
+        ]
+      },
+      {
+        "name": "Grupowanie_Zgodnosc",
+        "columns": [
+          {
+            "name": "Profile",
+            "dataType": "string",
+            "sourceColumn": "Profile",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Sylwetka_KMeans",
+            "dataType": "double",
+            "sourceColumn": "Sylwetka_KMeans",
+            "summarizeBy": "sum",
+            "formatString": "0.000"
+          },
+          {
+            "name": "Sylwetka_Hierarchiczne",
+            "dataType": "double",
+            "sourceColumn": "Sylwetka_Hierarchiczne",
+            "summarizeBy": "sum",
+            "formatString": "0.000"
+          },
+          {
+            "name": "ARI",
+            "dataType": "double",
+            "sourceColumn": "ARI",
+            "summarizeBy": "sum",
+            "formatString": "0.000"
+          },
+          {
+            "name": "Zgodnosc_proc",
+            "dataType": "double",
+            "sourceColumn": "Zgodnosc_proc",
+            "summarizeBy": "sum",
+            "formatString": "#,0.0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Grupowanie_Zgodnosc",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Zrodlo = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=\" & PlikBazy, \"SELECT * FROM pbi_grupowanie_zgodnosc\"),",
+                "    Typy = Table.TransformColumnTypes(Zrodlo, {{\"Profile\", type text}, {\"Sylwetka_KMeans\", type number}, {\"Sylwetka_Hierarchiczne\", type number}, {\"ARI\", type number}, {\"Zgodnosc_proc\", type number}}, \"en-US\")",
+                "in",
+                "    Typy"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "PCA_Wariancja",
+        "columns": [
+          {
+            "name": "Skladowa",
+            "dataType": "int64",
+            "sourceColumn": "Skladowa",
+            "summarizeBy": "none",
+            "formatString": "0"
+          },
+          {
+            "name": "Wariancja_proc",
+            "dataType": "double",
+            "sourceColumn": "Wariancja_proc",
+            "summarizeBy": "sum",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "WariancjaSkumulowana_proc",
+            "dataType": "double",
+            "sourceColumn": "WariancjaSkumulowana_proc",
+            "summarizeBy": "sum",
+            "formatString": "#,0.0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "PCA_Wariancja",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Zrodlo = Odbc.Query(\"Driver={SQLite3 ODBC Driver};Database=\" & PlikBazy, \"SELECT * FROM pbi_pca_wariancja\"),",
+                "    Typy = Table.TransformColumnTypes(Zrodlo, {{\"Skladowa\", Int64.Type}, {\"Wariancja_proc\", type number}, {\"WariancjaSkumulowana_proc\", type number}}, \"en-US\")",
+                "in",
+                "    Typy"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Wariancja wyjaśniona (%)",
+            "expression": "SUM(PCA_Wariancja[Wariancja_proc]) / 100",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Wariancja skumulowana (%)",
+            "expression": "SUM(PCA_Wariancja[WariancjaSkumulowana_proc]) / 100",
+            "formatString": "0.0%"
+          }
+        ]
+      },
+      {
         "name": "Parametr_Temperatura",
         "columns": [
           {
@@ -1272,7 +1536,7 @@
     "annotations": [
       {
         "name": "PBI_QueryOrder",
-        "value": "[\"PlikBazy\", \"Fakt_KSE_Godzinowy\", \"Fakt_Miks\", \"Fakt_Pogoda_Stacje\", \"Fakt_Prognoza\", \"Fakt_Symulacja\", \"Dim_Kalendarz\", \"Dim_Godzina\", \"Dim_Zrodlo\", \"Dim_Lokalizacja\", \"Klastry_Zapotrzebowanie_Doby\", \"Klastry_Zapotrzebowanie_Profile\", \"Klastry_Ceny_Doby\", \"Klastry_Ceny_Profile\", \"Waznosc_Cech\", \"Metryki_Modeli\", \"Parametr_Temperatura\"]"
+        "value": "[\"PlikBazy\", \"Fakt_KSE_Godzinowy\", \"Fakt_Miks\", \"Fakt_Pogoda_Stacje\", \"Fakt_Prognoza\", \"Fakt_Symulacja\", \"Dim_Kalendarz\", \"Dim_Godzina\", \"Dim_Zrodlo\", \"Dim_Lokalizacja\", \"Klastry_Zapotrzebowanie_Doby\", \"Klastry_Zapotrzebowanie_Profile\", \"Klastry_Ceny_Doby\", \"Klastry_Ceny_Profile\", \"Waznosc_Cech\", \"Metryki_Modeli\", \"Klasyfikacja_Metryki\", \"Klasyfikacja_Waznosc\", \"Grupowanie_Sylwetka\", \"Grupowanie_Zgodnosc\", \"PCA_Wariancja\", \"Parametr_Temperatura\"]"
       },
       {
         "name": "__PBI_TimeIntelligenceEnabled",

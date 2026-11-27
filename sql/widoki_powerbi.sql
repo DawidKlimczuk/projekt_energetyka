@@ -20,6 +20,11 @@ DROP VIEW IF EXISTS pbi_klastry_ceny_doby;
 DROP VIEW IF EXISTS pbi_klastry_ceny_profile;
 DROP VIEW IF EXISTS pbi_waznosc_cech;
 DROP VIEW IF EXISTS pbi_metryki_modeli;
+DROP VIEW IF EXISTS pbi_klasyfikacja_metryki;
+DROP VIEW IF EXISTS pbi_klasyfikacja_waznosc;
+DROP VIEW IF EXISTS pbi_grupowanie_sylwetka;
+DROP VIEW IF EXISTS pbi_grupowanie_zgodnosc;
+DROP VIEW IF EXISTS pbi_pca_wariancja;
 
 -- -----------------------------------------------------------------------------
 -- Wymiary
@@ -114,3 +119,31 @@ FROM waznosc_cech;
 CREATE VIEW pbi_metryki_modeli AS
 SELECT model AS Model, mape_proc AS MAPE_proc, mae_mw AS MAE_MW, rmse_mw AS RMSE_MW
 FROM metryki_modeli;
+
+-- -----------------------------------------------------------------------------
+-- Klasyfikacja (drzewo decyzyjne), grupowanie hierarchiczne, PCA
+-- -----------------------------------------------------------------------------
+CREATE VIEW pbi_klasyfikacja_metryki AS
+SELECT CASE zadanie WHEN 'cena_godzinowa' THEN 'Klasa ceny godzinowej'
+                    ELSE 'Klaster profilu cen (K-means)' END AS Zadanie,
+       model AS Model, 100 * dokladnosc AS Dokladnosc_proc,
+       100 * dokladnosc_zrownowazona AS DokladnoscZrownowazona_proc, f1_makro AS F1_Makro
+FROM klasyfikacja_metryki;
+
+CREATE VIEW pbi_klasyfikacja_waznosc AS
+SELECT cecha AS Cecha, waznosc AS Waznosc
+FROM klasyfikacja_waznosc WHERE zadanie = 'cena_godzinowa';
+
+CREATE VIEW pbi_grupowanie_sylwetka AS
+SELECT zmienna AS Profile, metoda AS Metoda, metoda || ' – ' || zmienna AS Seria, k AS K, sylwetka AS Sylwetka
+FROM grupowanie_sylwetka;
+
+CREATE VIEW pbi_grupowanie_zgodnosc AS
+SELECT zmienna AS Profile, sylwetka_kmeans AS Sylwetka_KMeans, sylwetka_hier AS Sylwetka_Hierarchiczne,
+       ari AS ARI, zgodnosc_proc AS Zgodnosc_proc
+FROM grupowanie_zgodnosc;
+
+CREATE VIEW pbi_pca_wariancja AS
+SELECT skladowa AS Skladowa, wariancja_proc AS Wariancja_proc,
+       wariancja_skumulowana_proc AS WariancjaSkumulowana_proc
+FROM pca_wariancja;

@@ -23,7 +23,11 @@ STRONY = [
     ("Prognoza", "Porównanie modelu uczenia maszynowego z prognozą PSE na zbiorze testowym (P4). Parametr what-if "
                  "pozwala zmienić temperaturę o −10…+10°C – na zrzucie wybrano −5°C."),
     ("Profile dobowe", "Typowe dobowe przebiegi zapotrzebowania i cen wyznaczone metodą k-średnich (K-means, P5) "
-                       "oraz zestawienie błędów wszystkich modeli prognostycznych."),
+                       "oraz zestawienie błędów wszystkich modeli prognostycznych (w tym drzewa decyzyjnego)."),
+    ("Klasyfikacja i grupowanie", "Wyniki klasyfikacji drzewem decyzyjnym (klasa ceny godzinowej oraz klaster profilu "
+                                  "cen z K-means jako etykieta) na tle prostych reguł, ważność cech, porównanie "
+                                  "grupowania K-means i hierarchicznego (współczynnik sylwetki, indeks Randa) oraz "
+                                  "wariancja wyjaśniana przez składowe główne PCA."),
 ]
 
 
@@ -63,7 +67,7 @@ naglowek("Raport Power BI", "Raport Power BI",
          "z której korzysta aplikacja.")
 
 wniosek("Raport odczytuje dane z bazy SQLite projektu przez sterownik ODBC – każda tabela modelu pochodzi "
-        "z widoku raportowego <b>pbi_*</b> (schemat gwiazdy: 5 tabel faktów, 4 wymiary, tabele wyników analiz). "
+        "z widoku raportowego <b>pbi_*</b> (schemat gwiazdy: 5 tabel faktów, 4 wymiary, tabele wyników analiz, klasyfikacji i grupowania). "
         "Poniżej przedstawiono wszystkie strony raportu oraz definicję modelu danych.")
 
 zakladki = st.tabs([nazwa for nazwa, _ in STRONY])

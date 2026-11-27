@@ -22,6 +22,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.tree import DecisionTreeRegressor
 
 from src import baza_danych
 from src.konfiguracja import MODELE, POCZATEK_TESTU
@@ -80,6 +81,9 @@ def modele():
     ])
     return {
         "Regresja liniowa": make_pipeline(przygotowanie_liniowe, Ridge(alpha=1.0)),
+        # pojedyncze drzewo decyzyjne – model najłatwiejszy do interpretacji (reguły „jeżeli–to”);
+        # ograniczenie głębokości i liczności liści zapobiega przeuczeniu
+        "Drzewo decyzyjne": DecisionTreeRegressor(max_depth=12, min_samples_leaf=20, random_state=42),
         "Random Forest": RandomForestRegressor(n_estimators=200, min_samples_leaf=3,
                                                max_features=0.5, n_jobs=-1, random_state=42),
         "HistGradientBoosting": HistGradientBoostingRegressor(
@@ -157,6 +161,7 @@ def trenuj_i_ocen():
                 .rename_axis(columns="model").stack().rename("prognoza_mw").reset_index())
 
     print("Zapis wyników do bazy danych...")
+    baza_danych.wyczysc("prognozy_test")  # tabela zależna od metryki_modeli (klucz obcy)
     baza_danych.zapisz("metryki_modeli", metryki.rename_axis("model").reset_index())
     baza_danych.zapisz("prognozy_test", prognozy)
     baza_danych.zapisz("walidacja_krzyzowa", cv)

@@ -23,6 +23,14 @@ NOTEBOOKI = [
      "symulacja what-if; hipoteza H5."),
     ("05_klasteryzacja_profili", "05. Klasteryzacja profili",
      "Pytanie P5: dobór liczby klastrów, typowe profile dobowe zapotrzebowania i cen (K-means)."),
+    ("06_przygotowanie_danych", "06. Przygotowanie danych",
+     "Klasyfikacja atrybutów, statystyki opisowe, kontrola poprawności, porównanie technik imputacji, "
+     "normalizacja Min-Max, dyskretyzacja, zapis zbioru do CSV."),
+    ("07_korelacje_i_pca", "07. Korelacje i PCA",
+     "Korelacje Pearsona, Spearmana i Kendalla; redukcja wymiarowości metodą składowych głównych (PCA)."),
+    ("08_klasyfikacja_i_grupowanie_hierarchiczne", "08. Klasyfikacja i grupowanie hierarchiczne",
+     "Drzewo decyzyjne (klasyfikacja ceny, łączenie K-means z drzewem, regresja), grupowanie hierarchiczne "
+     "i porównanie z K-means."),
 ]
 
 
@@ -36,7 +44,7 @@ naglowek("Dokumentacja", "Raport końcowy i notebooki",
 
 wniosek("Wszystkie liczby w raporcie i notebookach pochodzą z tej samej bazy danych i tych samych funkcji "
         "Pythona (moduły <b>src/</b>), z których korzysta aplikacja – wyniki są więc identyczne we wszystkich "
-        "miejscach. Notebook 04 uczy modele od nowa i sprawdza zgodność wyników z bazą danych.")
+        "miejscach. Notebooki 04, 06, 07 i 08 obliczają wyniki od nowa i sprawdzają ich zgodność z bazą danych.")
 
 st.subheader("Raport końcowy")
 raport_pdf = KATALOG_RAPORTU / "raport_koncowy.pdf"

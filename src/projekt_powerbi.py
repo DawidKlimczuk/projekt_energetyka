@@ -50,6 +50,11 @@ TABELE = {
     "Klastry_Ceny_Profile": "pbi_klastry_ceny_profile",
     "Waznosc_Cech": "pbi_waznosc_cech",
     "Metryki_Modeli": "pbi_metryki_modeli",
+    "Klasyfikacja_Metryki": "pbi_klasyfikacja_metryki",
+    "Klasyfikacja_Waznosc": "pbi_klasyfikacja_waznosc",
+    "Grupowanie_Sylwetka": "pbi_grupowanie_sylwetka",
+    "Grupowanie_Zgodnosc": "pbi_grupowanie_zgodnosc",
+    "PCA_Wariancja": "pbi_pca_wariancja",
 }
 
 RELACJE = [
@@ -151,11 +156,28 @@ MIARY = {
     "Waznosc_Cech": [
         ("Ważność cechy (MW)", "SUM(Waznosc_Cech[WzrostMAE_MW])", "#,0"),
     ],
+    "Klasyfikacja_Waznosc": [
+        ("Ważność cechy w klasyfikacji (%)", "SUM(Klasyfikacja_Waznosc[Waznosc])", "0.0%"),
+    ],
+    "Grupowanie_Sylwetka": [
+        ("Współczynnik sylwetki", "AVERAGE(Grupowanie_Sylwetka[Sylwetka])", "0.000"),
+    ],
+    "PCA_Wariancja": [
+        ("Wariancja wyjaśniona (%)", "SUM(PCA_Wariancja[Wariancja_proc]) / 100", "0.0%"),
+        ("Wariancja skumulowana (%)", "SUM(PCA_Wariancja[WariancjaSkumulowana_proc]) / 100", "0.0%"),
+    ],
 }
 
 SORTOWANIE = {("Dim_Kalendarz", "Miesiac"): "MiesiacNr", ("Dim_Kalendarz", "DzienTygodnia"): "DzienTygodniaNr"}
 KLUCZE = {"Dim_Kalendarz": "Data", "Dim_Godzina": "Godzina", "Dim_Zrodlo": "KodZrodla", "Dim_Lokalizacja": "IdStacji"}
 KOLUMNY_DAT = {"Data", "PoczatekMiesiaca"}
+# formaty kolumn innych niż domyślny „#,0.0” (miary jakości w zakresie 0–1)
+FORMATY_KOLUMN = {
+    ("Klasyfikacja_Metryki", "F1_Makro"): "0.000",
+    ("Grupowanie_Zgodnosc", "Sylwetka_KMeans"): "0.000",
+    ("Grupowanie_Zgodnosc", "Sylwetka_Hierarchiczne"): "0.000",
+    ("Grupowanie_Zgodnosc", "ARI"): "0.000",
+}
 
 
 def _typ_kolumny(nazwa, seria):
@@ -176,6 +198,7 @@ def _tabela(nazwa, widok):
     kolumny, typy_m = [], []
     for kolumna in probka.columns:
         typ, typ_m, format_ = _typ_kolumny(kolumna, probka[kolumna])
+        format_ = FORMATY_KOLUMN.get((nazwa, kolumna), format_)
         definicja = {"name": kolumna, "dataType": typ, "sourceColumn": kolumna,
                      "summarizeBy": "none" if typ != "double" else "sum"}
         if format_:
@@ -566,6 +589,46 @@ def strony_raportu():
              .pole("Values", "Metryki_Modeli", "RMSE_MW", etykieta="RMSE [MW]")
              .sortuj("Metryki_Modeli", "MAPE_proc", malejaco=False))
     strony.append(("Profile dobowe", w))
+
+    # 6. Klasyfikacja i grupowanie ----------------------------------------------
+    w = [_naglowek("Klasyfikacja, grupowanie i redukcja wymiarowości",
+                   "Drzewo decyzyjne (zbiór testowy 2026) · grupowanie K-means a hierarchiczne (Ward) · PCA")]
+    srodek = 420
+    w.append(Wizualizacja("tableEx", 20, 80, 760, 215, "Klasyfikacja drzewem decyzyjnym – trafność")
+             .pole("Values", "Klasyfikacja_Metryki", "Zadanie")
+             .pole("Values", "Klasyfikacja_Metryki", "Model")
+             .pole("Values", "Klasyfikacja_Metryki", "Dokladnosc_proc", etykieta="Dokładność [%]")
+             .pole("Values", "Klasyfikacja_Metryki", "DokladnoscZrownowazona_proc", etykieta="Dokł. zrównoważona [%]")
+             .pole("Values", "Klasyfikacja_Metryki", "F1_Makro", etykieta="F1 (makro)"))
+    w.append(Wizualizacja("tableEx", 20, 300, 760, srodek - 305, "Zgodność grupowania K-means i hierarchicznego (k = 4)")
+             .pole("Values", "Grupowanie_Zgodnosc", "Profile")
+             .pole("Values", "Grupowanie_Zgodnosc", "Sylwetka_KMeans", etykieta="Sylwetka K-means")
+             .pole("Values", "Grupowanie_Zgodnosc", "Sylwetka_Hierarchiczne", etykieta="Sylwetka hierarchiczne")
+             .pole("Values", "Grupowanie_Zgodnosc", "ARI", etykieta="Indeks Randa (ARI)")
+             .pole("Values", "Grupowanie_Zgodnosc", "Zgodnosc_proc", etykieta="Zgodne doby [%]"))
+    w.append(Wizualizacja("clusteredBarChart", 790, 80, 470, srodek - 85,
+                          "Ważność cech – klasa ceny godzinowej (drzewo decyzyjne)")
+             .pole("Category", "Klasyfikacja_Waznosc", "Cecha")
+             .miara("Y", "Klasyfikacja_Waznosc", "Ważność cechy w klasyfikacji (%)", etykieta="Ważność")
+             .sortuj("Klasyfikacja_Waznosc", "Ważność cechy w klasyfikacji (%)", miara=True))
+    w.append(Wizualizacja("lineChart", 20, srodek + 5, 620, dol - srodek - 5,
+                          "Współczynnik sylwetki: K-means a grupowanie hierarchiczne")
+             .pole("Category", "Grupowanie_Sylwetka", "K", etykieta="Liczba grup k")
+             .pole("Series", "Grupowanie_Sylwetka", "Seria", etykieta="Metoda")
+             .miara("Y", "Grupowanie_Sylwetka", "Współczynnik sylwetki")
+             .kolory_wartosci("Grupowanie_Sylwetka", "Seria", {
+                 "K-means – zapotrzebowanie": NIEBIESKI, "hierarchiczne – zapotrzebowanie": POMARANCZOWY,
+                 "K-means – ceny": "#9ec5f4", "hierarchiczne – ceny": "#f5b08f"}))
+    pca = (Wizualizacja("lineClusteredColumnComboChart", 650, srodek + 5, 610, dol - srodek - 5,
+                        "PCA – wariancja wyjaśniana przez kolejne składowe główne")
+           .pole("Category", "PCA_Wariancja", "Skladowa", etykieta="Składowa główna")
+           .miara("Y", "PCA_Wariancja", "Wariancja wyjaśniona (%)", etykieta="Składowa")
+           .miara("Y2", "PCA_Wariancja", "Wariancja skumulowana (%)", etykieta="Skumulowana")
+           .kolory_miar("PCA_Wariancja", {"Wariancja wyjaśniona (%)": NIEBIESKI,
+                                          "Wariancja skumulowana (%)": POMARANCZOWY}))
+    pca.ustaw("categoryAxis", {"axisType": _tekst("Categorical")})
+    w.append(pca)
+    strony.append(("Klasyfikacja i grupowanie", w))
     return strony
 
 

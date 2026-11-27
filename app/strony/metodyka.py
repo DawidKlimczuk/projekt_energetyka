@@ -99,10 +99,41 @@ st.markdown("""
   (próg 18°C) i chłodzenia (22°C), średnia temperatura z 24 h, promieniowanie, zachmurzenie, zapotrzebowanie
   sprzed 48 h i 7 dni, średnia z tej samej godziny w 7 znanych dobach.
 - **Modele:** prognoza naiwna (wartość sprzed tygodnia), regresja grzbietowa z kodowaniem one-hot,
-  Random Forest, HistGradientBoosting.
+  drzewo decyzyjne, Random Forest, HistGradientBoosting.
 - **Walidacja:** TimeSeriesSplit (5 okresów po 90 dni), bez losowego mieszania obserwacji; zbiór testowy:
   01.01–30.09.2026.
 - **Miary:** MAPE, MAE, RMSE; ważność cech metodą permutacyjną.
+""")
+
+st.subheader("Prywatność, bezpieczeństwo i legalność danych")
+st.markdown("""
+- **Brak danych osobowych.** Wszystkie zbiory zawierają wyłącznie dane zagregowane na poziomie kraju
+  (zapotrzebowanie, generacja, ceny) lub dane meteorologiczne dla miast – nie dotyczą osób fizycznych,
+  więc ich przetwarzanie nie podlega przepisom RODO i nie wymaga anonimizacji.
+- **Legalność wykorzystania.** Dane pochodzą z oficjalnych, publicznie udostępnianych źródeł: PSE S.A.
+  (informacje publikowane zgodnie z obowiązkami operatora systemu przesyłowego), ENTSO-E Transparency Platform
+  (rozporządzenie UE 543/2013) za pośrednictwem energy-charts.info (licencja CC BY 4.0), NBP (dane publiczne),
+  Open-Meteo (licencja CC BY 4.0 – wymagane wskazanie źródła, co uczyniono w aplikacji i raporcie). Źródła są
+  wskazane przy każdym zbiorze.
+- **Bezpieczeństwo pozyskiwania.** Dane pobierane są wyłącznie przez szyfrowane połączenia HTTPS z oficjalnych
+  adresów API. Klucz dostępu do API ENTSO-E (token) przechowywany jest w pliku `.env`, wyłączonym z repozytorium
+  (`.gitignore`) – nie trafia do kodu ani do systemu kontroli wersji. Pobieranie respektuje limity serwerów
+  (porcje po 31 dni, ponawianie po odpowiedzi 429 z opóźnieniem).
+- **Integralność danych** w bazie zapewniają klucze główne i obce oraz ograniczenia `CHECK`, a zapis odbywa się
+  w transakcjach. Baza udostępniana jest aplikacji i Power BI wyłącznie do odczytu.
+""")
+
+st.subheader("Ergonomia wizualizacji")
+st.markdown("""
+- **Spójna paleta barw** we wszystkich wykresach aplikacji, notebooków i raportu Power BI; kolejność barw
+  kategorii sprawdzona pod kątem rozróżnialności także przy zaburzeniach widzenia barw.
+- **Dobór typu wykresu do danych:** linie dla szeregów czasowych, słupki dla porównań kategorii, wykresy rozrzutu
+  dla zależności dwóch zmiennych, mapy ciepła dla macierzy (korelacje, godzina × dzień tygodnia, macierz pomyłek).
+- **Skale barw:** sekwencyjna dla wartości jednego znaku, rozbieżna (wokół zera) dla korelacji i ładunków PCA.
+- **Czytelność:** podpisane osie z jednostkami, polski format liczb (spacja jako separator tysięcy, przecinek
+  dziesiętny), ograniczona liczba serii na wykresie, podpowiedzi z dokładnymi wartościami, osie słupków od zera.
+- **Wnioski przy wykresach:** każda sekcja kończy się interpretacją wyniku, aby wykres nie wymagał samodzielnej
+  analizy przez odbiorcę.
 """)
 
 st.subheader("Ograniczenia")

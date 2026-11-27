@@ -6,13 +6,18 @@
 import sys
 import time
 
-from src import klasteryzacja, model, pobieranie, projekt_powerbi, przetwarzanie
+from src import (klasteryzacja, klasyfikacja, korelacje_pca, model, pobieranie, projekt_powerbi,
+                 przetwarzanie, przygotowanie)
 
 ETAPY = [
     ("Pobieranie danych", pobieranie.pobierz_wszystko),
     ("Czyszczenie, integracja i zapis do bazy danych", przetwarzanie.zbuduj_zbior),
-    ("Model prognostyczny", model.trenuj_i_ocen),
-    ("Klasteryzacja profili dobowych", klasteryzacja.wykonaj),
+    ("Przygotowanie danych: atrybuty, imputacja, normalizacja, dyskretyzacja, zapis CSV",
+     przygotowanie.wykonaj),
+    ("Korelacje i redukcja wymiarowości (PCA)", korelacje_pca.wykonaj),
+    ("Model prognostyczny (regresja)", model.trenuj_i_ocen),
+    ("Grupowanie profili dobowych: K-means i hierarchiczne", klasteryzacja.wykonaj),
+    ("Klasyfikacja drzewem decyzyjnym", klasyfikacja.wykonaj),
     ("Generowanie projektu Power BI", projekt_powerbi.generuj),
 ]
 
