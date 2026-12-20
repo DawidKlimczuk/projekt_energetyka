@@ -24,7 +24,11 @@ def _zapotrzebowanie_pse(od, do):
     params = {"$filter": f"business_date ge '{od}' and business_date le '{do}'", "$first": 50000}
     wiersze = []
     while url:
-        dane = requests.get(url, params=params, timeout=60).json()
+        odp = requests.get(url, params=params, timeout=60)
+        odp.raise_for_status()
+        dane = odp.json()
+        if not isinstance(dane, dict) or "value" not in dane:
+            raise RuntimeError(f"API PSE zwróciło nieoczekiwaną odpowiedź: {str(dane)[:200]}")
         wiersze.extend(dane["value"])
         url, params = dane.get("nextLink"), None
     tabela = pd.DataFrame(wiersze)
@@ -39,10 +43,15 @@ def _prognoza_pogody():
     odp = requests.get("https://api.open-meteo.com/v1/forecast", params={
         "latitude": ",".join(str(m["lat"]) for m in LOKALIZACJE),
         "longitude": ",".join(str(m["lon"]) for m in LOKALIZACJE),
-        "hourly": "temperature_2m,shortwave_radiation,cloud_cover,wind_speed_100m",
-        "wind_speed_unit": "ms", "timezone": "GMT",
+        "hourly": "temperature_2m,shortwave_radiation,cloud_cover",
+        "timezone": "GMT",
         "past_days": DNI_HISTORII + 2, "forecast_days": 3,
     }, timeout=60).json()
+    # Przy błędzie Open-Meteo zwraca słownik {"error": true, "reason": ...} zamiast listy lokalizacji
+    if isinstance(odp, dict):
+        if odp.get("error"):
+            raise RuntimeError(f"Open-Meteo: {odp.get('reason', odp)}")
+        odp = [odp]
     czesci = []
     for miejsce, dane in zip(LOKALIZACJE, odp):
         tabela = pd.DataFrame(dane["hourly"])
@@ -56,7 +65,6 @@ def _prognoza_pogody():
         "temperatura_c": g["t_x_w"].sum() / g["waga"].sum(),
         "promieniowanie_wm2": g["shortwave_radiation"].mean(),
         "zachmurzenie_proc": g["cloud_cover"].mean(),
-        "wiatr_100m_ms": g["wind_speed_100m"].mean(),
     })
 
 
